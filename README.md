@@ -1,6 +1,10 @@
 # Few-shot intent detection
 
-Speak a short request and see the three highest scoring intents. The React app shows an editable transcript so you can correct a word and run the prediction again. Try “How can I change my PIN?”, “Play some jazz” or “Set a timer for ten minutes”.
+[**Open Intent Lab on Vercel**](https://intent-lab-abhiram.vercel.app/)
+
+Speak or type a short request to see the predicted intent. The hosted app sends requests to Render for processing. Avoid sharing sensitive details.
+
+The React app shows an editable transcript so you can correct a word and run the prediction again. Try “How can I change my PIN?”, “Play some jazz” or “Set a timer for ten minutes”.
 
 ## Run locally on Windows
 
@@ -23,6 +27,6 @@ The first launch downloads the Princeton SimCSE encoder from Hugging Face and th
 
 ## Model and limitations
 
-The training notebook in this repository is the original experiment. The voice app uses a later step-170 checkpoint trained with second-order MAML on a projection and five-way head above frozen SimCSE. It loads the stored projection and head adapted to 21 intents, seven each from Banking77, CLINC and SNIPS. No retraining is needed. The model reads up to 48 tokens. Unsupported queries still receive a label. Scores are relative, not calibrated probabilities.
+The training notebook in this repository is the original experiment. The voice app uses a later step-170 checkpoint trained with second-order MAML on a projection and five-way head above frozen SimCSE. It loads the stored projection and head adapted to 21 intents, seven each from Banking77, CLINC and SNIPS. No retraining is needed. The model reads up to 48 tokens. Unsupported queries still receive a label. 
 
 The 21-way Colab text test yielded 397/420 correct. Voice accuracy also depends on transcription. Test checkpoint parity and silence handling from voice with the virtual environment's Python using python -m unittest -v.
