@@ -1,0 +1,8 @@
+numpy>=2,<3
+scipy>=1.14,<2
+msgpack>=1,<2
+tokenizers==0.21.4
+vosk==0.3.45
+flask>=3.1,<4
+waitress>=3.0.2,<4
+cryptography>=44
