@@ -68,7 +68,7 @@ function App(){
   return <main>
     <header><b>◈ &nbsp; Intent Lab</b><small>● &nbsp; {import.meta.env.VITE_HOSTED ? 'Cloud inference' : 'Local inference'}</small></header>
     <div className="intro"><label>VOICE CLASSIFIER &nbsp; / &nbsp; 01</label><h1>Speak your request.</h1>
-      <p>Explore how a few-shot model recognizes 21 English intents.</p></div>
+      </div>
     <section>
       <article className="capture">
         <div className="orb"><div ref={meter} className="halo"/>
@@ -85,13 +85,11 @@ function App(){
         {error&&<p role="alert">{error}</p>}
       </article>
       <article className="output" aria-live="polite"><label>MODEL OUTPUT</label>
-        {results.length?<><h2>{pretty(results[0].label)}</h2><p>{results[0].label.split('/')[0]} · Top match</p>
-          {results.map(({label,score})=><div className="row" key={label}><div>{pretty(label)}<b>{score}%</b></div><aside><i style={{width:score+'%'}}/></aside></div>)}
-          <p>Relative scores across supported intents. Unrelated requests can still receive a match.</p></>:<>
+        {results.length?<h2>{pretty(results[0].label)}</h2>:<>
           <h2>Try a phrase</h2><p>Speak one of these or select it to test the text directly.</p>
           {['How can I change my PIN?','Play some jazz','Set a timer for ten minutes'].map(x=><button disabled={busy} className="sample" key={x} onClick={()=>{setText(x);submit(x)}}>{x} <b>↗</b></button>)}</>}
       </article>
-    </section><footer>Vosk &nbsp; / &nbsp; SimCSE + MAML &nbsp; / &nbsp; Checkpoint 170</footer>
+    </section><footer>Vosk &nbsp; / &nbsp; SimCSE + MAML</footer>
   </main>
 }
 createRoot(document.getElementById('root')).render(<App/>)
