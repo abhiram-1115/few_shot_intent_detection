@@ -5,3 +5,9 @@ __pycache__/
 *.pt
 *.wav
 vosk-model*
+*.npy
+*.msgpack
+head.bin
+weights.json
+vocab.txt
+.env*

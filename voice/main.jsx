@@ -12,8 +12,8 @@ function App(){
     try{
       const res=await fetch(voice?'/speech':'/predict',{method:'POST',body:voice?body:JSON.stringify(body),
         headers:{'Content-Type':voice?'application/octet-stream':'application/json'}})
-      if(res.status===400) throw Error((await res.json()).error)
-      if(!res.ok) throw Error('Prediction failed. Check the local server.')
+      if(res.status===400 || res.status===429) throw Error((await res.json()).error)
+      if(!res.ok) throw Error('Prediction failed. Try again shortly.')
       const data=await res.json()
       setText(data.text);setResults(data.results)
     }catch(e){setError(e.message)}
@@ -66,7 +66,7 @@ function App(){
   }
   const pretty=k=>k.split('/')[1].replaceAll('_',' ').replace(/([a-z])([A-Z])/g,'$1 $2')
   return <main>
-    <header><b>◈ &nbsp; Intent Lab</b><small>● &nbsp; Local inference</small></header>
+    <header><b>◈ &nbsp; Intent Lab</b><small>● &nbsp; {import.meta.env.VITE_HOSTED ? 'Cloud inference' : 'Local inference'}</small></header>
     <div className="intro"><label>VOICE CLASSIFIER &nbsp; / &nbsp; 01</label><h1>Speak your request.</h1>
       <p>Explore how a few-shot model recognizes 21 English intents.</p></div>
     <section>
@@ -75,8 +75,8 @@ function App(){
         <button className={'mic '+(listening?'active':'')} aria-label={listening?'Stop recording':'Start recording'} disabled={busy&&!listening} onClick={listening?stop:start}>
           {listening?'■':<svg width="38" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2"><rect x="11" y="3" width="10" height="17" rx="5"/><path d="M6 14v1a10 10 0 0 0 20 0v-1M16 25v5M11 30h10"/></svg>}
         </button></div>
-        <strong aria-live="polite">{{idle:'Tap the mic to speak',permission:'Waiting for microphone…',listening:'Listening · Tap to finish',thinking:'Analyzing request…'}[phase]}</strong>
-        <p>Up to 15 seconds · Audio stays on device</p>
+        <strong aria-live="polite">{{idle:'Tap the mic to speak',permission:'Waiting for microphone…',listening:'Listening · Tap to finish',thinking:'Analyzing… First request may take a minute.'}[phase]}</strong>
+        <p>{import.meta.env.VITE_HOSTED ? 'Up to 15 seconds · Audio and text go to Render for prediction. Avoid sensitive details.' : 'Up to 15 seconds · Audio stays on device'}</p>
         <form onSubmit={e=>{e.preventDefault();submit(text)}}>
           <label htmlFor="request">TRANSCRIPT</label>
           <textarea id="request" value={text} disabled={busy} onChange={e=>{setText(e.target.value);setResults([]);setError('')}} placeholder="Or type a short request here…" maxLength={300}/>
