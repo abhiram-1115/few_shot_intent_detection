@@ -1,4 +1,5 @@
 """Local-only speech recognition and SimCSE / MAML inference."""
+from routing import route
 import hashlib
 import json
 import os
@@ -98,7 +99,7 @@ class Handler(BaseHTTPRequestHandler):
         except (TypeError, ValueError):
             return self.reply({'error': 'No clear request. Speak closer to the mic or type a short sentence.'}, status=400)
         with lock:
-            results = engine.predict(text.strip())
+            results = route(text.strip(), engine.predict)
         self.reply({'text': text.strip(), 'results': results})
 
 
@@ -113,3 +114,4 @@ if __name__ == '__main__':
     engine = Engine()
     print('Open http://127.0.0.1:8765', flush=True)
     ThreadingHTTPServer(('127.0.0.1', 8765), Handler).serve_forever()
+

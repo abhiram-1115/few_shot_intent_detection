@@ -3,6 +3,7 @@ import os
 os.environ['OPENBLAS_NUM_THREADS']='1'
 os.environ['OMP_NUM_THREADS']='1'
 import json, threading
+from routing import route
 import numpy as np
 from tokenizers import BertWordPieceTokenizer
 from vosk import Model, KaldiRecognizer, SetLogLevel
@@ -55,7 +56,7 @@ lock=threading.Lock()
 
 @app.get('/health')
 def health():
-    return dict(status='ready',checkpoint=170,intents=len(labels))
+    return dict(status='ready',checkpoint=170,intents=len(labels)+1, model_intents=len(labels))
 
 @app.post('/speech')
 @app.post('/predict')
@@ -74,7 +75,7 @@ def classify():
             text=request.get_json(silent=True)
         if not isinstance(text,str) or not 0<len(text.strip())<=300:
             return {'error':'Speak clearly or type a short request.'},400
-        return dict(text=text.strip(),results=predict(text.strip()))
+        return dict(text=text.strip(),results=route(text.strip(), predict))
     finally:
         lock.release()
 
@@ -85,3 +86,4 @@ def site(path='index.html'):
 
 if __name__=='__main__':
     serve(app,host='0.0.0.0',port=int(os.getenv('PORT','10000')),threads=3,max_request_body_size=512000)
+
