@@ -3,7 +3,7 @@ import os
 os.environ['OPENBLAS_NUM_THREADS']='1'
 os.environ['OMP_NUM_THREADS']='1'
 import json, threading
-from routing import route
+from routing import route, transcribe
 import numpy as np
 from tokenizers import BertWordPieceTokenizer
 from vosk import Model, KaldiRecognizer, SetLogLevel
@@ -68,9 +68,7 @@ def classify():
             raw=request.get_data()
             if request.mimetype!='application/octet-stream' or not raw or len(raw)%2:
                 return {'error':'Invalid audio.'},400
-            rec=KaldiRecognizer(speech,16000)
-            rec.AcceptWaveform(raw)
-            text=json.loads(rec.FinalResult())['text']
+            text=transcribe(speech, raw)
         else:
             text=request.get_json(silent=True)
         if not isinstance(text,str) or not 0<len(text.strip())<=300:

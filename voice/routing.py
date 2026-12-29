@@ -31,3 +31,25 @@ def route(text, classify):
     if ranked[0]['score'] < 25 or ranked[0]['score'] - ranked[1]['score'] < 3:
         return [dict(label='Fallback/IntentUnclear', score=None, source='abstention')]
     return ranked
+
+
+def transcribe(model, pcm):
+    """Use a small competing grammar only to recover complete ride requests."""
+    import json
+    from vosk import KaldiRecognizer
+
+    rec = KaldiRecognizer(model, 16000)
+    rec.AcceptWaveform(pcm)
+    original = json.loads(rec.FinalResult())['text'].strip()
+    if not original or VEHICLE.search(original) or CONFLICT.search(original) or len(original.split()) > 9:
+        return original
+    phrases = ['please book a cab for me', 'please call a taxi for me',
+               'book me a cab', 'call me a cab', 'get me a taxi',
+               'cancel my cab', 'book a table flight hotel train cat car ticket '
+               'appointment restaurant card ride bus room for me', '[unk]']
+    check = KaldiRecognizer(model, 16000, json.dumps(phrases))
+    check.AcceptWaveform(pcm)
+    alt = json.loads(check.FinalResult())['text'].strip()
+    if re.fullmatch(r'(?:please )?(?:book|call|get) (?:me a (?:cab|taxi)|a (?:cab|taxi) for me)', alt):
+        return alt
+    return original

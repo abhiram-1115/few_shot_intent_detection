@@ -1,5 +1,5 @@
 """Local-only speech recognition and SimCSE / MAML inference."""
-from routing import route
+from routing import route, transcribe
 import hashlib
 import json
 import os
@@ -48,9 +48,7 @@ class Engine:
         self.speech = Model(str(ROOT / ASR))
 
     def transcribe(self, pcm):
-        rec = KaldiRecognizer(self.speech, 16000)
-        rec.AcceptWaveform(pcm)
-        return json.loads(rec.FinalResult())['text'].strip()
+        return transcribe(self.speech, pcm)
 
     @torch.inference_mode()
     def predict(self, text):
